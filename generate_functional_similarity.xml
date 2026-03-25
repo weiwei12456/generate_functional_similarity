@@ -1,0 +1,127 @@
+<tool id="generate_functional_similarity" name="Generate Functional Similarity" version="1.0.0" profile="21.05">
+    <description>Calculate functional similarity between pathways using multiple methods</description>
+    <requirements>
+        <requirement type="package" version="2.0.0">r-tidyverse</requirement>
+        <requirement type="package" version="1.0.12">r-pheatmap</requirement>
+        <requirement type="package">r-base</requirement>
+        <requirement type="package">r-parallel</requirement>
+    </requirements>
+    
+    <command detect_errors="exit_code"><![CDATA[
+        mkdir -p output_dir &&
+        Rscript '$__tool_directory__/generate_functional_similarity.R'
+        '$input'
+        '$methods'
+        'output_dir/'
+    ]]></command>
+    
+    <inputs>
+        <param name="input" type="data" format="tabular" label="KEGG Pathway Data" 
+               help="Input file containing KEGG pathway data (tab-delimited)"/>
+        <param name="methods" type="select" multiple="true" label="Similarity Methods" 
+               help="Select one or more similarity calculation methods">
+            <option value="jaccard">Jaccard Index</option>
+            <option value="sorensen">Sorensen Index</option>
+            <option value="ochiai">Ochiai Index</option>
+            <option value="simple_matching">Simple Matching</option>
+            <option value="pearson">Pearson Correlation</option>
+            <option value="bray_curtis">Bray-Curtis Distance</option>
+            <option value="euclidean">Euclidean Distance</option>
+            <option value="manhattan">Manhattan Distance</option>
+            <option value="canberra">Canberra Distance</option>
+            <option value="kulczynski">Kulczynski Index</option>
+            <option value="morisita_horn">Morisita-Horn Index</option>
+        </param>
+    </inputs>
+    
+    <outputs>
+        <collection name="similarity_matrices" type="list" label="Similarity Matrices on ${on_string}">
+            <discover_datasets pattern="(?P&lt;designation&gt;.+)_similarity\.txt" 
+                             format="tabular" directory="output_dir"/>
+        </collection>
+        <collection name="heatmaps" type="list" label="Similarity Heatmaps on ${on_string}">
+            <discover_datasets pattern="(?P&lt;designation&gt;.+)_heatmap\.pdf" 
+                             format="pdf" directory="output_dir"/>
+        </collection>
+        <data name="comparison" format="pdf" from_work_dir="output_dir/similarity_comparison.pdf" 
+              label="Similarity Methods Comparison on ${on_string}"/>
+    </outputs>
+    
+    <tests>
+        <test>
+            <param name="input" value="test_kegg.tsv"/>
+            <param name="methods" value="bray_curtis"/>
+            <output_collection name="similarity_matrices" type="list">
+                <element name="bray_curtis" file="test_bray_curtis_similarity.txt" compare="sim_size" delta="1000"/>
+            </output_collection>
+        </test>
+    </tests>
+
+    <help><![CDATA[
+.. class:: infomark
+
+**Tool Description**
+
+This tool calculates pairwise functional similarity between KEGG pathways using multiple similarity metrics, and generates heatmap visualizations for comparison. Supports parallel computation for large datasets.
+
+-----
+
+**Input**
+
+* **KEGG Pathway Data**: A tab-delimited file where rows are pathways (e.g., K00001, K00002) and columns are features (e.g., genes, samples, or functional annotations). The first column should be pathway IDs used as row names.
+
+  Example format::
+
+    ID       Gene1  Gene2  Gene3  Gene4
+    K00001   10     0      5      8
+    K00002   0      12     3      0
+    K00003   7      4      0      6
+
+* **Similarity Methods**: Select one or more methods to compute.
+
+-----
+
+**Methods Available**
+
+- **Jaccard Index**: Binary presence/absence similarity
+- **Sorensen Index**: Similar to Jaccard but gives more weight to shared features
+- **Ochiai Index**: Geometric mean of shared proportions
+- **Simple Matching**: Proportion of matching features (including shared absences)
+- **Pearson Correlation**: Linear correlation between abundance profiles
+- **Bray-Curtis Distance**: Quantitative dissimilarity based on abundances
+- **Euclidean Distance**: Straight-line distance in feature space
+- **Manhattan Distance**: Sum of absolute differences
+- **Canberra Distance**: Weighted version of Manhattan distance
+- **Kulczynski Index**: Average proportion of shared minimum abundances
+- **Morisita-Horn Index**: Overlap index based on abundance proportions
+
+-----
+
+**Output**
+
+* **Similarity Matrices** (collection): One tab-delimited matrix per selected method, with pathway IDs as rows and columns.
+* **Heatmaps** (collection): One PDF heatmap per method showing the pairwise similarity pattern.
+* **Comparison Plot** (PDF): A multi-page PDF comparing all selected methods side by side.
+
+-----
+
+**Example Usage**
+
+1. Upload a KEGG pathway abundance table
+2. Select methods: Bray-Curtis, Jaccard, Pearson
+3. Run the tool
+4. Compare the heatmaps to see which pathways cluster together under different metrics
+
+    ]]></help>
+    
+    <citations>
+        <citation type="bibtex">
+            @misc{functional_similarity,
+                author = {Weiwei Cai},
+                title = {Functional Similarity Calculator},
+                year = {2023},
+                note = {Unpublished}
+            }
+        </citation>
+    </citations>
+</tool>

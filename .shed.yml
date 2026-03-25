@@ -1,0 +1,13 @@
+categories:
+  - Metagenomics
+  - Statistics
+description: Calculate functional similarity between KEGG pathways using multiple similarity metrics with heatmap visualization
+homepage_url: https://github.com/weiweicai
+long_description: |
+  Generate Functional Similarity calculates pairwise similarity between KEGG pathways
+  using 11 methods (Jaccard, Sorensen, Ochiai, Bray-Curtis, Pearson, etc.) and generates
+  heatmap visualizations and comparison plots. Supports parallel computation.
+name: generate_functional_similarity
+owner: weiwei12456
+remote_repository_url: https://github.com/weiweicai/generate_functional_similarity
+type: unrestricted
